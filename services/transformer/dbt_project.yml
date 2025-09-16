@@ -1,0 +1,11 @@
+name: "flight_dbt"
+version: "1.0"
+profile: "default"
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]     # optional
+
+models:
+  flight_dbt:
+    +materialized: table

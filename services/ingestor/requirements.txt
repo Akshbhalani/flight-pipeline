@@ -1,0 +1,4 @@
+kaggle==1.6.17
+pandas==2.2.2
+psycopg2-binary==2.9.9
+pyarrow==16.1.0

@@ -1,0 +1,82 @@
+version: 2
+
+seeds:
+  - name: dim_airline
+    columns:
+      - name: op_carrier
+        tests:
+          - not_null
+          - unique
+
+models:
+  - name: stg_flights
+    columns:
+      - name: flight_date
+        tests: [not_null]
+      - name: op_carrier
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_airline')
+              field: op_carrier
+      - name: origin
+        tests: [not_null]
+      - name: dest
+        tests: [not_null]
+      - name: dep_delay
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -120
+              max_value: 1200
+              inclusive: true
+              config:
+                severity: warn
+      - name: arr_delay
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -120
+              max_value: 1200
+              inclusive: true
+              config:
+                severity: warn
+
+  - name: fct_flights
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "dep_delay_clamped BETWEEN -60 AND 300"
+      - dbt_utils.expression_is_true:
+          expression: "arr_delay_clamped BETWEEN -60 AND 300"
+    columns:
+      - name: flight_date
+        tests: [not_null]
+      - name: op_carrier
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_airline')
+              field: op_carrier
+      - name: delayed_15
+        tests:
+          - accepted_values:
+              values: [0, 1]
+
+  - name: agg_delay_by_airline_quarter
+    columns:
+      - name: op_carrier
+        tests: [not_null]
+      - name: flight_quarter
+        tests: [not_null]
+      - name: flights_n
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+      - name: dep_delay_avg
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -60
+              max_value: 300
+              inclusive: true
+              config:
+                severity: warn
