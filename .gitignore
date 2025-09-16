@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+
+# Local data/cache
+cache/
+outputs/
+pgdata/
+
+# Python
+*.pyc
+__pycache__/
+
+# DBT target and logs
+services/transformer/target/
+services/transformer/dbt_packages/
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
